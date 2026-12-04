@@ -2,17 +2,20 @@ import { useEffect, useState } from 'react'
 import { NavLink, Link } from 'react-router-dom'
 import { Mail, Phone } from 'lucide-react'
 import { companyInfo } from '../data/services'
+import { useAuth } from '../context/AuthContext'
 
 const links = [
   { to: '/', label: 'Home' },
   { to: '/about', label: 'About Us' },
   { to: '/services', label: 'Services' },
+  { to: '/booking', label: 'Booking' },
   { to: '/contact', label: 'Contact' },
 ]
 
 export default function Navbar() {
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
+  const { user, signout } = useAuth()
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8)
@@ -57,9 +60,63 @@ export default function Navbar() {
                 {l.label}
               </NavLink>
             ))}
-            <Link to="/contact" className="btn btn-gold nav-cta" onClick={() => setOpen(false)}>
-              Get a Quote
-            </Link>
+
+            {user?.role === 'admin' && (
+              <NavLink
+                to="/admin"
+                className={({ isActive }) => (isActive ? 'active' : '')}
+                onClick={() => setOpen(false)}
+              >
+                Admin
+              </NavLink>
+            )}
+
+            {user && user.role !== 'admin' && (
+              <NavLink
+                to="/dashboard"
+                className={({ isActive }) => (isActive ? 'active' : '')}
+                onClick={() => setOpen(false)}
+              >
+                Dashboard
+              </NavLink>
+            )}
+
+            {user ? (
+              <>
+                <button
+                  type="button"
+                  className="btn btn-outline nav-cta"
+                  onClick={() => {
+                    setOpen(false)
+                    signout()
+                  }}
+                >
+                  Sign Out
+                </button>
+                <Link
+                  to={
+                    user.role === 'admin'
+                      ? '/admin/bookings'
+                      : user.isEmailVerified
+                        ? '/dashboard/bookings'
+                        : '/verify-email'
+                  }
+                  className="btn btn-gold nav-cta"
+                  onClick={() => setOpen(false)}
+                >
+                  Book Now
+                </Link>
+              </>
+            ) : (
+              <>
+                <Link to="/signin" className="btn btn-outline nav-cta" onClick={() => setOpen(false)}>
+                  Sign In
+                </Link>
+                <Link to="/booking" className="btn btn-gold nav-cta" onClick={() => setOpen(false)}>
+                  Book Now
+                </Link>
+              </>
+            )}
           </nav>
 
           <button
