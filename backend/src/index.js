@@ -1,13 +1,14 @@
-import 'dotenv/config'
-import express from 'express'
-import cors from 'cors'
-import helmet from 'helmet'
-import morgan from 'morgan'
-import { connectDb } from './config/db'
-import { getClientUrl } from './mailtrap/config'
-import authRoutes from './routes/auth'
-import bookingRoutes from './routes/bookings'
-import adminRoutes from './routes/admin'
+require('dotenv').config()
+
+const express = require('express')
+const cors = require('cors')
+const helmet = require('helmet')
+const morgan = require('morgan')
+const { connectDb } = require('./config/db')
+const { getClientUrl } = require('./mailtrap/config')
+const authRoutes = require('./routes/auth')
+const bookingRoutes = require('./routes/bookings')
+const adminRoutes = require('./routes/admin')
 
 const app = express()
 const port = Number(process.env.PORT || 5000)

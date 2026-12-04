@@ -1,33 +1,11 @@
-import mongoose, { Document, Schema, Types } from 'mongoose'
-import { bookableServices, type BookableServiceId } from '../data/services'
+const mongoose = require('mongoose')
+const { bookableServices } = require('../data/services')
 
-export type BookingStatus = 'pending' | 'confirmed' | 'completed' | 'cancelled'
+const serviceIds = bookableServices.map((service) => service.id)
 
-export interface IBooking extends Document {
-  user: Types.ObjectId
-  serviceId: BookableServiceId
-  serviceTitle: string
-  preferredDate: Date
-  preferredTime: string
-  companyName?: string
-  phone: string
-  notes?: string
-  status: BookingStatus
-  adminNotes?: string
-  adminReply?: string
-  scheduledDate?: Date
-  scheduledTime?: string
-  acknowledgedAt?: Date
-  notificationUnread: boolean
-  createdAt: Date
-  updatedAt: Date
-}
-
-const serviceIds = bookableServices.map((s) => s.id)
-
-const bookingSchema = new Schema<IBooking>(
+const bookingSchema = new mongoose.Schema(
   {
-    user: { type: Schema.Types.ObjectId, ref: 'User', required: true, index: true },
+    user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
     serviceId: { type: String, required: true, enum: serviceIds },
     serviceTitle: { type: String, required: true },
     preferredDate: { type: Date, required: true },
@@ -51,4 +29,6 @@ const bookingSchema = new Schema<IBooking>(
   { timestamps: true },
 )
 
-export const Booking = mongoose.model<IBooking>('Booking', bookingSchema)
+const Booking = mongoose.model('Booking', bookingSchema)
+
+module.exports = { Booking }

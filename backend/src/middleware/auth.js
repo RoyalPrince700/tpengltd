@@ -1,23 +1,13 @@
-import { Request, Response, NextFunction } from 'express'
-import jwt from 'jsonwebtoken'
-import { User, type UserRole } from '../models/User'
+const jwt = require('jsonwebtoken')
+const { User } = require('../models/User')
 
-export interface AuthPayload {
-  id: string
-  role: UserRole
-}
-
-export interface AuthRequest extends Request {
-  user?: AuthPayload
-}
-
-function getToken(req: Request): string | null {
+function getToken(req) {
   const header = req.headers.authorization
-  if (header?.startsWith('Bearer ')) return header.slice(7)
+  if (header && header.startsWith('Bearer ')) return header.slice(7)
   return null
 }
 
-export function requireAuth(req: AuthRequest, res: Response, next: NextFunction) {
+function requireAuth(req, res, next) {
   const token = getToken(req)
   const secret = process.env.JWT_SECRET
 
@@ -26,7 +16,7 @@ export function requireAuth(req: AuthRequest, res: Response, next: NextFunction)
   }
 
   try {
-    const payload = jwt.verify(token, secret) as AuthPayload
+    const payload = jwt.verify(token, secret)
     req.user = payload
     next()
   } catch {
@@ -34,15 +24,15 @@ export function requireAuth(req: AuthRequest, res: Response, next: NextFunction)
   }
 }
 
-export function requireAdmin(req: AuthRequest, res: Response, next: NextFunction) {
+function requireAdmin(req, res, next) {
   if (!req.user || req.user.role !== 'admin') {
     return res.status(403).json({ success: false, message: 'Admin access required' })
   }
   next()
 }
 
-export async function requireVerifiedEmail(req: AuthRequest, res: Response, next: NextFunction) {
-  if (!req.user?.id) {
+async function requireVerifiedEmail(req, res, next) {
+  if (!req.user || !req.user.id) {
     return res.status(401).json({ success: false, message: 'Authentication required' })
   }
 
@@ -62,8 +52,8 @@ export async function requireVerifiedEmail(req: AuthRequest, res: Response, next
   next()
 }
 
-export async function attachFreshUser(req: AuthRequest, res: Response, next: NextFunction) {
-  if (!req.user?.id) {
+async function attachFreshUser(req, res, next) {
+  if (!req.user || !req.user.id) {
     return res.status(401).json({ success: false, message: 'Authentication required' })
   }
 
@@ -74,4 +64,11 @@ export async function attachFreshUser(req: AuthRequest, res: Response, next: Nex
 
   req.user = { id: user.id, role: user.role }
   next()
+}
+
+module.exports = {
+  requireAuth,
+  requireAdmin,
+  requireVerifiedEmail,
+  attachFreshUser,
 }

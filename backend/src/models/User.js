@@ -1,28 +1,8 @@
-import crypto from 'crypto'
-import mongoose, { Document, Schema } from 'mongoose'
-import bcrypt from 'bcryptjs'
+const crypto = require('crypto')
+const mongoose = require('mongoose')
+const bcrypt = require('bcryptjs')
 
-export type UserRole = 'user' | 'admin'
-
-export interface IUser extends Document {
-  name: string
-  email: string
-  phone?: string
-  password: string
-  role: UserRole
-  isEmailVerified: boolean
-  emailConfirmToken?: string
-  emailConfirmExpires?: Date
-  passwordResetToken?: string
-  passwordResetExpires?: Date
-  createdAt: Date
-  updatedAt: Date
-  comparePassword(candidate: string): Promise<boolean>
-  createEmailConfirmToken(): string
-  createPasswordResetToken(): string
-}
-
-const userSchema = new Schema<IUser>(
+const userSchema = new mongoose.Schema(
   {
     name: { type: String, required: true, trim: true, maxlength: 100 },
     email: {
@@ -50,7 +30,7 @@ userSchema.pre('save', async function hashPassword() {
   this.password = await bcrypt.hash(this.password, 12)
 })
 
-userSchema.methods.comparePassword = function comparePassword(candidate: string) {
+userSchema.methods.comparePassword = function comparePassword(candidate) {
   return bcrypt.compare(candidate, this.password)
 }
 
@@ -68,8 +48,10 @@ userSchema.methods.createPasswordResetToken = function createPasswordResetToken(
   return token
 }
 
-export const User = mongoose.model<IUser>('User', userSchema)
+const User = mongoose.model('User', userSchema)
 
-export function hashToken(token: string): string {
+function hashToken(token) {
   return crypto.createHash('sha256').update(token).digest('hex')
 }
+
+module.exports = { User, hashToken }

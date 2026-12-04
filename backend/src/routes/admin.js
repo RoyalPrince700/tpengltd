@@ -1,15 +1,15 @@
-import { Router, Response } from 'express'
-import { Booking, type BookingStatus } from '../models/Booking'
-import { User } from '../models/User'
-import { requireAuth, requireAdmin, type AuthRequest } from '../middleware/auth'
-import { sendBookingStatusEmail } from '../mailtrap/send'
+const { Router } = require('express')
+const { Booking } = require('../models/Booking')
+const { User } = require('../models/User')
+const { requireAuth, requireAdmin } = require('../middleware/auth')
+const { sendBookingStatusEmail } = require('../mailtrap/send')
 
 const router = Router()
-const allowedStatuses: BookingStatus[] = ['pending', 'confirmed', 'completed', 'cancelled']
+const allowedStatuses = ['pending', 'confirmed', 'completed', 'cancelled']
 
 router.use(requireAuth, requireAdmin)
 
-router.get('/stats', async (_req: AuthRequest, res: Response) => {
+router.get('/stats', async (_req, res) => {
   try {
     const [users, bookings, pending, confirmed] = await Promise.all([
       User.countDocuments(),
@@ -28,14 +28,7 @@ router.get('/stats', async (_req: AuthRequest, res: Response) => {
   }
 })
 
-function serializeUser(user: {
-  id: string
-  name: string
-  email: string
-  phone?: string
-  role: string
-  isEmailVerified?: boolean
-}) {
+function serializeUser(user) {
   return {
     id: user.id,
     name: user.name,
@@ -46,7 +39,7 @@ function serializeUser(user: {
   }
 }
 
-router.get('/users', async (_req: AuthRequest, res: Response) => {
+router.get('/users', async (_req, res) => {
   try {
     const users = await User.find().select('-password').sort({ createdAt: -1 })
     return res.json({
@@ -59,7 +52,7 @@ router.get('/users', async (_req: AuthRequest, res: Response) => {
   }
 })
 
-router.patch('/users/:id', async (req: AuthRequest, res: Response) => {
+router.patch('/users/:id', async (req, res) => {
   try {
     const role = String(req.body.role || '').trim()
     if (role !== 'user' && role !== 'admin') {
@@ -71,7 +64,7 @@ router.patch('/users/:id', async (req: AuthRequest, res: Response) => {
       return res.status(404).json({ success: false, message: 'User not found' })
     }
 
-    if (user.id === req.user!.id && role !== 'admin') {
+    if (user.id === req.user.id && role !== 'admin') {
       return res.status(400).json({
         success: false,
         message: 'You cannot remove your own admin role',
@@ -92,7 +85,7 @@ router.patch('/users/:id', async (req: AuthRequest, res: Response) => {
   }
 })
 
-router.get('/bookings', async (_req: AuthRequest, res: Response) => {
+router.get('/bookings', async (_req, res) => {
   try {
     const bookings = await Booking.find()
       .populate('user', 'name email phone')
@@ -104,13 +97,13 @@ router.get('/bookings', async (_req: AuthRequest, res: Response) => {
   }
 })
 
-function parseSlotDate(value: string) {
+function parseSlotDate(value) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return null
   const date = new Date(`${value}T00:00:00.000Z`)
   return Number.isNaN(date.getTime()) ? null : date
 }
 
-router.patch('/bookings/:id', async (req: AuthRequest, res: Response) => {
+router.patch('/bookings/:id', async (req, res) => {
   try {
     const booking = await Booking.findById(req.params.id)
     if (!booking) {
@@ -121,7 +114,7 @@ router.patch('/bookings/:id', async (req: AuthRequest, res: Response) => {
     let reply = ''
 
     if (req.body.status !== undefined && String(req.body.status).trim()) {
-      const status = String(req.body.status).trim() as BookingStatus
+      const status = String(req.body.status).trim()
       if (!allowedStatuses.includes(status)) {
         return res.status(400).json({ success: false, message: 'Invalid booking status' })
       }
@@ -200,4 +193,4 @@ router.patch('/bookings/:id', async (req: AuthRequest, res: Response) => {
   }
 })
 
-export default router
+module.exports = router

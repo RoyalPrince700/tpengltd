@@ -1,7 +1,9 @@
-import mongoose from 'mongoose'
+const mongoose = require('mongoose')
 
-export async function connectDb(uri: string): Promise<void> {
+async function connectDb(uri) {
   mongoose.set('strictQuery', true)
   await mongoose.connect(uri)
   console.info('MongoDB connected')
 }
+
+module.exports = { connectDb }

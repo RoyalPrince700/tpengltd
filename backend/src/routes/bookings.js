@@ -1,20 +1,20 @@
-import { Router, Response } from 'express'
-import { Booking } from '../models/Booking'
-import { User } from '../models/User'
-import { bookableServices, isBookableServiceId } from '../data/services'
-import { requireAuth, requireVerifiedEmail, type AuthRequest } from '../middleware/auth'
-import {
+const { Router } = require('express')
+const { Booking } = require('../models/Booking')
+const { User } = require('../models/User')
+const { bookableServices, isBookableServiceId } = require('../data/services')
+const { requireAuth, requireVerifiedEmail } = require('../middleware/auth')
+const {
   sendBookingAdminEmail,
   sendBookingConfirmationEmail,
-} from '../mailtrap/send'
+} = require('../mailtrap/send')
 
 const router = Router()
 
-router.get('/services', (_req, res: Response) => {
+router.get('/services', (_req, res) => {
   return res.json({ success: true, services: bookableServices })
 })
 
-router.post('/', requireAuth, requireVerifiedEmail, async (req: AuthRequest, res: Response) => {
+router.post('/', requireAuth, requireVerifiedEmail, async (req, res) => {
   try {
     const serviceId = String(req.body.serviceId || '').trim()
     const preferredDate = String(req.body.preferredDate || '').trim()
@@ -39,9 +39,13 @@ router.post('/', requireAuth, requireVerifiedEmail, async (req: AuthRequest, res
       return res.status(400).json({ success: false, message: 'Invalid preferred date' })
     }
 
-    const service = bookableServices.find((item) => item.id === serviceId)!
+    const service = bookableServices.find((item) => item.id === serviceId)
+    if (!service) {
+      return res.status(400).json({ success: false, message: 'Invalid service selected' })
+    }
+
     const booking = await Booking.create({
-      user: req.user!.id,
+      user: req.user.id,
       serviceId,
       serviceTitle: service.title,
       preferredDate: date,
@@ -52,7 +56,7 @@ router.post('/', requireAuth, requireVerifiedEmail, async (req: AuthRequest, res
       status: 'pending',
     })
 
-    const user = await User.findById(req.user!.id)
+    const user = await User.findById(req.user.id)
     if (user) {
       sendBookingConfirmationEmail(user, booking).catch((error) =>
         console.error('Booking confirmation email failed', error),
@@ -69,9 +73,9 @@ router.post('/', requireAuth, requireVerifiedEmail, async (req: AuthRequest, res
   }
 })
 
-router.patch('/:id/notification', requireAuth, async (req: AuthRequest, res: Response) => {
+router.patch('/:id/notification', requireAuth, async (req, res) => {
   try {
-    const booking = await Booking.findOne({ _id: req.params.id, user: req.user!.id })
+    const booking = await Booking.findOne({ _id: req.params.id, user: req.user.id })
     if (!booking) {
       return res.status(404).json({ success: false, message: 'Booking not found' })
     }
@@ -85,9 +89,9 @@ router.patch('/:id/notification', requireAuth, async (req: AuthRequest, res: Res
   }
 })
 
-router.get('/mine', requireAuth, async (req: AuthRequest, res: Response) => {
+router.get('/mine', requireAuth, async (req, res) => {
   try {
-    const bookings = await Booking.find({ user: req.user!.id }).sort({ createdAt: -1 })
+    const bookings = await Booking.find({ user: req.user.id }).sort({ createdAt: -1 })
     return res.json({ success: true, bookings })
   } catch (error) {
     console.error('List my bookings error', error)
@@ -95,4 +99,4 @@ router.get('/mine', requireAuth, async (req: AuthRequest, res: Response) => {
   }
 })
 
-export default router
+module.exports = router

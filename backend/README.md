@@ -39,8 +39,8 @@ API default: `http://localhost:5000`
 
 Emails live under `src/mailtrap/`:
 
-- `config.ts` — Mailtrap API / SMTP setup
-- `templates.ts` — welcome, confirm email, forgot password, booking admin/user templates
-- `send.ts` — send helpers used by auth and booking routes
+- `config.js` — Mailtrap API / SMTP setup
+- `templates.js` — welcome, confirm email, forgot password, booking admin/user templates
+- `send.js` — send helpers used by auth and booking routes
 
 Emails are sent through Mailtrap (`MAILTRAP_API_TOKEN` or SMTP credentials).

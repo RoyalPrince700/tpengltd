@@ -1,6 +1,7 @@
-import 'dotenv/config'
-import { connectDb } from '../config/db'
-import { User } from '../models/User'
+require('dotenv').config()
+
+const { connectDb } = require('../config/db')
+const { User } = require('../models/User')
 
 async function seedAdmin() {
   const uri = process.env.MONGODB_URI

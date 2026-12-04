@@ -1,31 +1,24 @@
-import { Router, Response } from 'express'
-import jwt from 'jsonwebtoken'
-import { User, hashToken } from '../models/User'
-import { requireAuth, type AuthRequest } from '../middleware/auth'
-import {
+const { Router } = require('express')
+const jwt = require('jsonwebtoken')
+const { User, hashToken } = require('../models/User')
+const { requireAuth } = require('../middleware/auth')
+const {
   sendConfirmEmail,
   sendForgotPasswordEmail,
   sendWelcomeEmail,
-} from '../mailtrap/send'
+} = require('../mailtrap/send')
 
 const router = Router()
 
-function signToken(user: { id: string; role: 'user' | 'admin' }) {
+function signToken(user) {
   const secret = process.env.JWT_SECRET
   if (!secret) throw new Error('JWT_SECRET is not configured')
 
-  const expiresIn = (process.env.JWT_EXPIRES_IN || '7d') as jwt.SignOptions['expiresIn']
+  const expiresIn = process.env.JWT_EXPIRES_IN || '7d'
   return jwt.sign({ id: user.id, role: user.role }, secret, { expiresIn })
 }
 
-function publicUser(user: {
-  id: string
-  name: string
-  email: string
-  phone?: string
-  role: string
-  isEmailVerified?: boolean
-}) {
+function publicUser(user) {
   return {
     id: user.id,
     name: user.name,
@@ -36,7 +29,7 @@ function publicUser(user: {
   }
 }
 
-router.post('/signup', async (req, res: Response) => {
+router.post('/signup', async (req, res) => {
   try {
     const name = String(req.body.name || '').trim()
     const email = String(req.body.email || '').trim().toLowerCase()
@@ -78,7 +71,7 @@ router.post('/signup', async (req, res: Response) => {
   }
 })
 
-router.post('/signin', async (req, res: Response) => {
+router.post('/signin', async (req, res) => {
   try {
     const email = String(req.body.email || '').trim().toLowerCase()
     const password = String(req.body.password || '')
@@ -104,9 +97,9 @@ router.post('/signin', async (req, res: Response) => {
   }
 })
 
-router.get('/me', requireAuth, async (req: AuthRequest, res: Response) => {
+router.get('/me', requireAuth, async (req, res) => {
   try {
-    const user = await User.findById(req.user!.id)
+    const user = await User.findById(req.user.id)
     if (!user) {
       return res.status(404).json({ success: false, message: 'User not found' })
     }
@@ -117,7 +110,7 @@ router.get('/me', requireAuth, async (req: AuthRequest, res: Response) => {
   }
 })
 
-router.post('/confirm-email', async (req, res: Response) => {
+router.post('/confirm-email', async (req, res) => {
   try {
     const token = String(req.body.token || '').trim()
     if (!token) {
@@ -160,9 +153,9 @@ router.post('/confirm-email', async (req, res: Response) => {
   }
 })
 
-router.post('/resend-confirm', requireAuth, async (req: AuthRequest, res: Response) => {
+router.post('/resend-confirm', requireAuth, async (req, res) => {
   try {
-    const user = await User.findById(req.user!.id).select(
+    const user = await User.findById(req.user.id).select(
       '+emailConfirmToken +emailConfirmExpires',
     )
     if (!user) {
@@ -184,9 +177,9 @@ router.post('/resend-confirm', requireAuth, async (req: AuthRequest, res: Respon
   }
 })
 
-router.patch('/profile', requireAuth, async (req: AuthRequest, res: Response) => {
+router.patch('/profile', requireAuth, async (req, res) => {
   try {
-    const user = await User.findById(req.user!.id)
+    const user = await User.findById(req.user.id)
     if (!user) {
       return res.status(404).json({ success: false, message: 'User not found' })
     }
@@ -213,7 +206,7 @@ router.patch('/profile', requireAuth, async (req: AuthRequest, res: Response) =>
   }
 })
 
-router.post('/change-password', requireAuth, async (req: AuthRequest, res: Response) => {
+router.post('/change-password', requireAuth, async (req, res) => {
   try {
     const currentPassword = String(req.body.currentPassword || '')
     const newPassword = String(req.body.newPassword || '')
@@ -225,7 +218,7 @@ router.post('/change-password', requireAuth, async (req: AuthRequest, res: Respo
       })
     }
 
-    const user = await User.findById(req.user!.id).select('+password')
+    const user = await User.findById(req.user.id).select('+password')
     if (!user) {
       return res.status(404).json({ success: false, message: 'User not found' })
     }
@@ -244,7 +237,7 @@ router.post('/change-password', requireAuth, async (req: AuthRequest, res: Respo
   }
 })
 
-router.post('/forgot-password', async (req, res: Response) => {
+router.post('/forgot-password', async (req, res) => {
   try {
     const email = String(req.body.email || '').trim().toLowerCase()
     if (!email) {
@@ -275,7 +268,7 @@ router.post('/forgot-password', async (req, res: Response) => {
   }
 })
 
-router.post('/reset-password', async (req, res: Response) => {
+router.post('/reset-password', async (req, res) => {
   try {
     const token = String(req.body.token || '').trim()
     const password = String(req.body.password || '')
@@ -314,4 +307,4 @@ router.post('/reset-password', async (req, res: Response) => {
   }
 })
 
-export default router
+module.exports = router

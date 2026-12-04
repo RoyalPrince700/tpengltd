@@ -1,4 +1,4 @@
-export const bookableServices = [
+const bookableServices = [
   {
     id: 'consultation',
     title: 'Consultation',
@@ -39,10 +39,10 @@ export const bookableServices = [
     title: 'LPG Retail & Distribution',
     description: 'LPG retail outlets and final consumer supply.',
   },
-] as const
+]
 
-export type BookableServiceId = (typeof bookableServices)[number]['id']
-
-export function isBookableServiceId(value: string): value is BookableServiceId {
+function isBookableServiceId(value) {
   return bookableServices.some((service) => service.id === value)
 }
+
+module.exports = { bookableServices, isBookableServiceId }

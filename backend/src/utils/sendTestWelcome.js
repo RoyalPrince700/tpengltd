@@ -1,5 +1,6 @@
-import 'dotenv/config'
-import { sendWelcomeEmail } from '../mailtrap/send'
+require('dotenv').config()
+
+const { sendWelcomeEmail } = require('../mailtrap/send')
 
 async function main() {
   const to = process.argv[2] || 'finetex700@gmail.com'

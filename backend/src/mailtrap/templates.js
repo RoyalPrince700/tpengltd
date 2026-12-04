@@ -1,10 +1,4 @@
-type MailContent = {
-  subject: string
-  text: string
-  html: string
-}
-
-function layout(title: string, bodyHtml: string): string {
+function layout(title, bodyHtml) {
   return `
 <!DOCTYPE html>
 <html lang="en">
@@ -43,7 +37,7 @@ function layout(title: string, bodyHtml: string): string {
 `.trim()
 }
 
-function esc(value: string): string {
+function esc(value) {
   return value
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
@@ -51,7 +45,7 @@ function esc(value: string): string {
     .replace(/"/g, '&quot;')
 }
 
-function button(label: string, url: string): string {
+function button(label, url) {
   return `
     <p style="margin:28px 0;">
       <a href="${url}" style="display:inline-block;background:#f2a900;color:#04291a;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:10px;">
@@ -64,7 +58,7 @@ function button(label: string, url: string): string {
   `
 }
 
-export function welcomeTemplate(name: string, dashboardUrl: string): MailContent {
+function welcomeTemplate(name, dashboardUrl) {
   const subject = 'Welcome to Tulolag Petroleum Energy Ltd'
   const text = [
     `Hi ${name},`,
@@ -95,7 +89,7 @@ export function welcomeTemplate(name: string, dashboardUrl: string): MailContent
   }
 }
 
-export function confirmEmailTemplate(name: string, confirmUrl: string): MailContent {
+function confirmEmailTemplate(name, confirmUrl) {
   const subject = 'Confirm your TPENG email address'
   const text = [
     `Hi ${name},`,
@@ -127,7 +121,7 @@ export function confirmEmailTemplate(name: string, confirmUrl: string): MailCont
   }
 }
 
-export function forgotPasswordTemplate(name: string, resetUrl: string): MailContent {
+function forgotPasswordTemplate(name, resetUrl) {
   const subject = 'Reset your TPENG password'
   const text = [
     `Hi ${name},`,
@@ -160,17 +154,7 @@ export function forgotPasswordTemplate(name: string, resetUrl: string): MailCont
   }
 }
 
-export function bookingAdminTemplate(input: {
-  clientName: string
-  clientEmail: string
-  serviceTitle: string
-  preferredDate: string
-  preferredTime: string
-  phone: string
-  companyName?: string
-  notes?: string
-  adminUrl: string
-}): MailContent {
+function bookingAdminTemplate(input) {
   const subject = `New booking: ${input.serviceTitle} — ${input.clientName}`
   const text = [
     'New booking received',
@@ -207,14 +191,7 @@ export function bookingAdminTemplate(input: {
   }
 }
 
-export function bookingUserTemplate(input: {
-  name: string
-  serviceTitle: string
-  preferredDate: string
-  preferredTime: string
-  status: string
-  dashboardUrl: string
-}): MailContent {
+function bookingUserTemplate(input) {
   const subject = `Booking received: ${input.serviceTitle}`
   const text = [
     `Hi ${input.name},`,
@@ -253,17 +230,7 @@ export function bookingUserTemplate(input: {
   }
 }
 
-export function bookingStatusTemplate(input: {
-  name: string
-  serviceTitle: string
-  preferredDate: string
-  preferredTime: string
-  scheduledDate?: string
-  scheduledTime?: string
-  status: string
-  message?: string
-  dashboardUrl: string
-}): MailContent {
+function bookingStatusTemplate(input) {
   const confirmed = input.scheduledDate && input.scheduledTime
     ? `${input.scheduledDate} at ${input.scheduledTime}`
     : ''
@@ -316,4 +283,13 @@ export function bookingStatusTemplate(input: {
       `,
     ),
   }
+}
+
+module.exports = {
+  welcomeTemplate,
+  confirmEmailTemplate,
+  forgotPasswordTemplate,
+  bookingAdminTemplate,
+  bookingUserTemplate,
+  bookingStatusTemplate,
 }

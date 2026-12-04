@@ -1,30 +1,20 @@
-import type { IBooking } from '../models/Booking'
-import type { IUser } from '../models/User'
-import {
+const {
   clientPath,
   createMailtrapClient,
   createMailtrapTransport,
   getAdminNotifyEmail,
   getMailFrom,
-} from './config'
-import {
+} = require('./config')
+const {
   bookingAdminTemplate,
   bookingStatusTemplate,
   bookingUserTemplate,
   confirmEmailTemplate,
   forgotPasswordTemplate,
   welcomeTemplate,
-} from './templates'
+} = require('./templates')
 
-type SendPayload = {
-  to: string
-  subject: string
-  text: string
-  html: string
-  replyTo?: { email: string; name?: string }
-}
-
-function mailDate(date: Date) {
+function mailDate(date) {
   return new Intl.DateTimeFormat('en-GB', {
     day: 'numeric',
     month: 'short',
@@ -33,7 +23,7 @@ function mailDate(date: Date) {
   }).format(date)
 }
 
-export async function sendMailtrapEmail(payload: SendPayload): Promise<void> {
+async function sendMailtrapEmail(payload) {
   const from = getMailFrom()
   const client = createMailtrapClient()
 
@@ -70,33 +60,24 @@ export async function sendMailtrapEmail(payload: SendPayload): Promise<void> {
   })
 }
 
-export async function sendWelcomeEmail(user: Pick<IUser, 'name' | 'email'>) {
+async function sendWelcomeEmail(user) {
   const content = welcomeTemplate(user.name, clientPath('/dashboard'))
   await sendMailtrapEmail({ to: user.email, ...content })
 }
 
-export async function sendConfirmEmail(
-  user: Pick<IUser, 'name' | 'email'>,
-  confirmToken: string,
-) {
+async function sendConfirmEmail(user, confirmToken) {
   const confirmUrl = clientPath(`/confirm-email?token=${encodeURIComponent(confirmToken)}`)
   const content = confirmEmailTemplate(user.name, confirmUrl)
   await sendMailtrapEmail({ to: user.email, ...content })
 }
 
-export async function sendForgotPasswordEmail(
-  user: Pick<IUser, 'name' | 'email'>,
-  resetToken: string,
-) {
+async function sendForgotPasswordEmail(user, resetToken) {
   const resetUrl = clientPath(`/reset-password?token=${encodeURIComponent(resetToken)}`)
   const content = forgotPasswordTemplate(user.name, resetUrl)
   await sendMailtrapEmail({ to: user.email, ...content })
 }
 
-export async function sendBookingAdminEmail(
-  user: Pick<IUser, 'name' | 'email'>,
-  booking: IBooking,
-) {
+async function sendBookingAdminEmail(user, booking) {
   const notifyTo = getAdminNotifyEmail()
 
   const content = bookingAdminTemplate({
@@ -118,10 +99,7 @@ export async function sendBookingAdminEmail(
   })
 }
 
-export async function sendBookingConfirmationEmail(
-  user: Pick<IUser, 'name' | 'email'>,
-  booking: IBooking,
-) {
+async function sendBookingConfirmationEmail(user, booking) {
   const content = bookingUserTemplate({
     name: user.name,
     serviceTitle: booking.serviceTitle,
@@ -133,11 +111,7 @@ export async function sendBookingConfirmationEmail(
   await sendMailtrapEmail({ to: user.email, ...content })
 }
 
-export async function sendBookingStatusEmail(
-  user: Pick<IUser, 'name' | 'email'>,
-  booking: IBooking,
-  message?: string,
-) {
+async function sendBookingStatusEmail(user, booking, message) {
   const content = bookingStatusTemplate({
     name: user.name,
     serviceTitle: booking.serviceTitle,
@@ -150,4 +124,14 @@ export async function sendBookingStatusEmail(
     dashboardUrl: clientPath('/dashboard/bookings'),
   })
   await sendMailtrapEmail({ to: user.email, ...content })
+}
+
+module.exports = {
+  sendMailtrapEmail,
+  sendWelcomeEmail,
+  sendConfirmEmail,
+  sendForgotPasswordEmail,
+  sendBookingAdminEmail,
+  sendBookingConfirmationEmail,
+  sendBookingStatusEmail,
 }
