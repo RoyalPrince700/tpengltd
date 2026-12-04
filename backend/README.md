@@ -20,6 +20,7 @@ API default: `http://localhost:5000`
 
 | Method | Path | Auth | Description |
 | --- | --- | --- | --- |
+| POST | `/api/contact` | public | Website contact form (Mailtrap) |
 | POST | `/api/auth/signup` | public | Create user account |
 | POST | `/api/auth/signin` | public | Sign in |
 | GET | `/api/auth/me` | user | Current profile |
@@ -40,7 +41,7 @@ API default: `http://localhost:5000`
 Emails live under `src/mailtrap/`:
 
 - `config.js` — Mailtrap API / SMTP setup
-- `templates.js` — welcome, confirm email, forgot password, booking admin/user templates
-- `send.js` — send helpers used by auth and booking routes
+- `templates.js` — welcome, confirm email, forgot password, booking, and contact templates
+- `send.js` — send helpers used by auth, booking, and contact routes
 
-Emails are sent through Mailtrap (`MAILTRAP_API_TOKEN` or SMTP credentials).
+Emails are sent through Mailtrap using `MAILTRAP_*`, `MAIL_FROM_*`, and `MAIL_NOTIFY_TO` from `.env`.

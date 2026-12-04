@@ -52,4 +52,4 @@ MAIL_NOTIFY_TO=info@tpenglimited.com
 | `ADMIN_*` | Credentials for the first admin user |
 | `MAILTRAP_*` | SMTP credentials from your Mailtrap inbox |
 | `MAIL_FROM_*` | From name/address on outgoing mail |
-| `MAIL_NOTIFY_TO` | Inbox that receives new booking alerts |
+| `MAIL_NOTIFY_TO` | Inbox that receives booking alerts and website contact form messages |

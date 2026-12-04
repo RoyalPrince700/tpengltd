@@ -3,12 +3,13 @@ import { Mail, MapPin, Phone } from 'lucide-react'
 import PageBanner from '../components/PageBanner'
 import Reveal from '../components/Reveal'
 import { companyInfo, services } from '../data/services'
+import { ApiError, api } from '../lib/api'
 
 type FormStatus = 'idle' | 'sending' | 'sent' | 'error'
 
 export default function Contact() {
   const [status, setStatus] = useState<FormStatus>('idle')
-  const [errorCode, setErrorCode] = useState('')
+  const [errorMessage, setErrorMessage] = useState('')
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -21,52 +22,26 @@ export default function Contact() {
     const message = String(data.get('message') || '').trim()
 
     setStatus('sending')
-    setErrorCode('')
-    let diagnosticCode = 'NETWORK_ERROR'
+    setErrorMessage('')
 
     try {
-      const res = await fetch('/api/contact', {
+      await api<{ success: boolean }>('/api/contact', {
         method: 'POST',
-        signal: AbortSignal.timeout(15_000),
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-        },
-        body: JSON.stringify({
+        body: {
           name,
           email,
           phone,
           service,
           message,
           website: String(data.get('website') || ''),
-        }),
+        },
       })
 
-      const result = (await res.json().catch(() => null)) as {
-        success?: boolean
-        code?: string
-        message?: string
-      } | null
-
-      if (!res.ok || !result?.success) {
-        diagnosticCode = result?.code || `HTTP_${res.status}`
-        console.error('Contact form request failed', {
-          status: res.status,
-          code: diagnosticCode,
-          message: result?.message || 'Non-JSON response from contact API',
-        })
-        throw new Error(result?.message || 'Failed to send')
-      }
-
-      console.info('Contact form request succeeded')
       setStatus('sent')
       form.reset()
     } catch (error) {
-      if (error instanceof DOMException && error.name === 'TimeoutError') {
-        diagnosticCode = 'REQUEST_TIMEOUT'
-      }
       console.error('Contact form submission error', error)
-      setErrorCode(diagnosticCode)
+      setErrorMessage(error instanceof ApiError ? error.message : 'Something went wrong')
       setStatus('error')
     }
   }
@@ -195,9 +170,8 @@ export default function Contact() {
                 )}
                 {status === 'error' && (
                   <p className="form-status form-status-error">
-                    Something went wrong. Please email us directly at{' '}
+                    {errorMessage || 'Something went wrong.'} Please email us directly at{' '}
                     <a href={companyInfo.emailHref}>{companyInfo.email}</a>.
-                    {errorCode && <><br />Reference: {errorCode}</>}
                   </p>
                 )}
               </form>

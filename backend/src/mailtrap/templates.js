@@ -285,6 +285,36 @@ function bookingStatusTemplate(input) {
   }
 }
 
+function contactEnquiryTemplate(input) {
+  const subject = `Website Enquiry: ${input.service} — ${input.name}`
+  const text = [
+    `Name: ${input.name}`,
+    `Email: ${input.email}`,
+    `Phone: ${input.phone}`,
+    `Service: ${input.service}`,
+    '',
+    input.message,
+  ].join('\n')
+
+  return {
+    subject,
+    text,
+    html: layout(
+      subject,
+      `
+        <h1 style="margin:0 0 12px;font-size:22px;color:#10201a;">New website enquiry</h1>
+        <ul style="padding-left:18px;line-height:1.8;">
+          <li><strong>Name:</strong> ${esc(input.name)}</li>
+          <li><strong>Email:</strong> ${esc(input.email)}</li>
+          <li><strong>Phone:</strong> ${esc(input.phone)}</li>
+          <li><strong>Service:</strong> ${esc(input.service)}</li>
+        </ul>
+        <p style="margin:16px 0 0;line-height:1.6;white-space:pre-wrap;">${esc(input.message)}</p>
+      `,
+    ),
+  }
+}
+
 module.exports = {
   welcomeTemplate,
   confirmEmailTemplate,
@@ -292,4 +322,5 @@ module.exports = {
   bookingAdminTemplate,
   bookingUserTemplate,
   bookingStatusTemplate,
+  contactEnquiryTemplate,
 }

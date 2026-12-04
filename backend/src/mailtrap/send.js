@@ -10,6 +10,7 @@ const {
   bookingStatusTemplate,
   bookingUserTemplate,
   confirmEmailTemplate,
+  contactEnquiryTemplate,
   forgotPasswordTemplate,
   welcomeTemplate,
 } = require('./templates')
@@ -126,6 +127,15 @@ async function sendBookingStatusEmail(user, booking, message) {
   await sendMailtrapEmail({ to: user.email, ...content })
 }
 
+async function sendContactEnquiryEmail(enquiry) {
+  const content = contactEnquiryTemplate(enquiry)
+  await sendMailtrapEmail({
+    to: getAdminNotifyEmail(),
+    replyTo: { email: enquiry.email, name: enquiry.name },
+    ...content,
+  })
+}
+
 module.exports = {
   sendMailtrapEmail,
   sendWelcomeEmail,
@@ -134,4 +144,5 @@ module.exports = {
   sendBookingAdminEmail,
   sendBookingConfirmationEmail,
   sendBookingStatusEmail,
+  sendContactEnquiryEmail,
 }
