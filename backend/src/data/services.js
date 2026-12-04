@@ -39,6 +39,46 @@ const bookableServices = [
     title: 'LPG Retail & Distribution',
     description: 'LPG retail outlets and final consumer supply.',
   },
+  {
+    id: 'nipex-registration',
+    title: 'NIPEX Registration',
+    description: 'Support with NIPEX registration and vendor compliance requirements.',
+  },
+  {
+    id: 'iso-certification',
+    title: 'ISO Certification',
+    description: 'Guidance and support toward relevant ISO certification.',
+  },
+  {
+    id: 'ispon-membership',
+    title: 'ISPON Membership',
+    description: 'Assistance with ISPON membership application and documentation.',
+  },
+  {
+    id: 'ncec-certificate',
+    title: 'NCEC Certificate',
+    description: 'Support for obtaining an NCEC certificate.',
+  },
+  {
+    id: 'nistf',
+    title: 'NISTF',
+    description: 'NISTF-related registration and compliance support.',
+  },
+  {
+    id: 'itf',
+    title: 'ITF',
+    description: 'Industrial Training Fund (ITF) compliance and documentation support.',
+  },
+  {
+    id: 'tcc',
+    title: 'TCC',
+    description: 'Tax Clearance Certificate (TCC) support and processing guidance.',
+  },
+  {
+    id: 'oem',
+    title: 'OEM',
+    description: 'OEM-related service engagement and technical support.',
+  },
 ]
 
 function isBookableServiceId(value) {
