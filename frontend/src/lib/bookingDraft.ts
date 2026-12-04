@@ -52,12 +52,13 @@ export function readBookingDraft(): BookingDraft | null {
 
   try {
     const parsed = JSON.parse(raw) as Partial<StoredBookingDraft>
+    const savedAt = typeof parsed.savedAt === 'number' ? parsed.savedAt : 0
+
     if (!isValidDraft(parsed)) {
       clearBookingDraft()
       return null
     }
 
-    const savedAt = typeof parsed.savedAt === 'number' ? parsed.savedAt : 0
     if (savedAt && Date.now() - savedAt > DRAFT_TTL_MS) {
       clearBookingDraft()
       return null
