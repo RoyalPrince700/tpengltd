@@ -74,7 +74,11 @@ export default function VerifyEmail() {
               <ol className="verify-steps">
                 <li>Open your inbox (and spam folder if needed)</li>
                 <li>Click the confirmation link in the TPENG email</li>
-                <li>Return here and continue to your dashboard</li>
+                <li>
+                  {hasBookingDraft()
+                    ? 'Come back here and continue — your booking details are saved'
+                    : 'Return here and continue to your dashboard'}
+                </li>
               </ol>
 
               <div className="verify-actions">

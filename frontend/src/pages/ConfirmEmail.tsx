@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import PageBanner from '../components/PageBanner'
 import Reveal from '../components/Reveal'
 import { useAuth } from '../context/AuthContext'
@@ -12,9 +12,11 @@ type Status = 'idle' | 'working' | 'done' | 'error'
 export default function ConfirmEmail() {
   const [params] = useSearchParams()
   const token = params.get('token') || ''
+  const navigate = useNavigate()
   const { user, refreshUser } = useAuth()
   const [status, setStatus] = useState<Status>('idle')
   const [message, setMessage] = useState('')
+  const pendingBooking = hasBookingDraft()
 
   useEffect(() => {
     if (!token) {
@@ -32,11 +34,24 @@ export default function ConfirmEmail() {
     })
       .then(async (result) => {
         if (!active) return
+        let nextUser = user
         try {
-          await refreshUser()
+          nextUser = (await refreshUser()) || user
         } catch {
           // Confirmation succeeded even if session refresh fails
         }
+
+        const resumeBooking = hasBookingDraft()
+        if (resumeBooking) {
+          navigate('/booking', { replace: true })
+          return
+        }
+
+        if (nextUser) {
+          navigate(homeForUser(nextUser, '/dashboard'), { replace: true })
+          return
+        }
+
         setStatus('done')
         setMessage(result.message || 'Email confirmed successfully.')
       })
@@ -54,8 +69,8 @@ export default function ConfirmEmail() {
   }, [token])
 
   const nextPath = user
-    ? homeForUser(user, hasBookingDraft() ? '/booking' : '/dashboard')
-    : hasBookingDraft()
+    ? homeForUser(user, pendingBooking ? '/booking' : '/dashboard')
+    : pendingBooking
       ? '/booking'
       : '/signin'
 
@@ -76,7 +91,7 @@ export default function ConfirmEmail() {
               {status === 'done' && (
                 <p className="auth-switch">
                   <Link to={nextPath} className="btn btn-gold">
-                    {hasBookingDraft()
+                    {pendingBooking
                       ? 'Continue booking'
                       : user
                         ? 'Go to Dashboard'
