@@ -1920,12 +1920,15 @@ button.linkish:hover {
 
 /* ---------- modern dashboard shell ---------- */
 
+html.dash-html,
 body.dash-body {
+  height: 100%;
   overflow: hidden;
 }
 
 .app-shell-main {
-  min-height: 100vh;
+  height: 100%;
+  min-height: 100%;
 }
 
 .dash-app {
@@ -1933,7 +1936,9 @@ body.dash-body {
   --dash-sidebar-collapsed: 88px;
   display: grid;
   grid-template-columns: var(--dash-sidebar) 1fr;
-  min-height: 100vh;
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
   background:
     radial-gradient(circle at top right, rgba(242, 169, 0, 0.08), transparent 28%),
     linear-gradient(180deg, #f5f8f6 0%, #eef3f0 100%);
@@ -1947,15 +1952,20 @@ body.dash-body {
 .dash-sidebar {
   position: sticky;
   top: 0;
-  height: 100vh;
+  height: 100%;
+  max-height: 100dvh;
   display: flex;
   flex-direction: column;
   gap: 18px;
   padding: 18px 14px;
+  padding-top: max(18px, env(safe-area-inset-top));
+  padding-bottom: max(18px, env(safe-area-inset-bottom));
   background: linear-gradient(180deg, var(--green-900), var(--green-800));
   color: #d7e5de;
   border-right: 1px solid rgba(255, 255, 255, 0.06);
   z-index: 30;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .dash-sidebar-top {
@@ -2023,6 +2033,9 @@ body.dash-body {
   flex-direction: column;
   gap: 6px;
   flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .dash-nav-item {
@@ -2129,21 +2142,31 @@ body.dash-body {
 
 .dash-main {
   min-width: 0;
+  min-height: 0;
+  height: 100%;
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
+  overflow: hidden;
 }
 
 .dash-topbar {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 16px;
   padding: 22px 28px 10px;
+  padding-top: max(22px, env(safe-area-inset-top));
+  flex-shrink: 0;
+}
+
+.dash-topbar > div:not(.dash-topbar-action) {
+  min-width: 0;
+  flex: 1;
 }
 
 .dash-topbar h1 {
   font-size: clamp(1.35rem, 2vw, 1.8rem);
   margin-bottom: 2px;
+  line-height: 1.2;
 }
 
 .dash-topbar p {
@@ -2153,11 +2176,18 @@ body.dash-body {
 
 .dash-topbar-action {
   margin-left: auto;
+  flex-shrink: 0;
 }
 
 .dash-content {
+  flex: 1;
+  min-height: 0;
   padding: 12px 28px 32px;
-  overflow: auto;
+  padding-bottom: max(32px, env(safe-area-inset-bottom));
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
 }
 
 .dash-stack {
@@ -2319,12 +2349,16 @@ body.dash-body {
 
 .dash-table-wrap {
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin-inline: -4px;
+  padding-inline: 4px;
 }
 
 .dash-table {
   width: 100%;
   border-collapse: collapse;
   font-size: 0.92rem;
+  min-width: 640px;
 }
 
 .dash-table th,
@@ -2536,8 +2570,11 @@ body.dash-body {
     left: 0;
     top: 0;
     width: min(86vw, 300px);
+    height: 100dvh;
+    max-height: 100dvh;
     transform: translateX(-105%);
     transition: transform 0.25s ease;
+    box-shadow: 12px 0 40px rgba(4, 41, 26, 0.28);
   }
 
   .dash-app.is-mobile-open .dash-sidebar {
@@ -2551,6 +2588,13 @@ body.dash-body {
   .dash-mobile-toggle,
   .dash-mobile-close {
     display: inline-flex;
+  }
+
+  .dash-mobile-toggle {
+    border-color: rgba(10, 92, 56, 0.2);
+    background: #fff;
+    color: var(--green-800);
+    flex-shrink: 0;
   }
 
   .dash-backdrop {
@@ -2572,12 +2616,14 @@ body.dash-body {
 
   .dash-topbar,
   .dash-content {
-    padding-left: 18px;
-    padding-right: 18px;
+    padding-left: max(16px, env(safe-area-inset-left));
+    padding-right: max(16px, env(safe-area-inset-right));
   }
 
   .dash-topbar {
     flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
   }
 
   .dash-topbar-action {
@@ -2585,14 +2631,130 @@ body.dash-body {
     width: 100%;
   }
 
+  .dash-topbar-action .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .dash-panel {
+    padding: 16px;
+    border-radius: 14px;
+  }
+
   .dash-panel-head {
     flex-direction: column;
+    align-items: stretch;
+  }
+
+  .dash-search {
+    margin-left: 0;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .dash-booking-row {
+    flex-direction: column;
     align-items: flex-start;
+  }
+
+  .dash-booking-card-head {
+    flex-direction: column;
+  }
+
+  .dash-respond .form-row {
+    grid-template-columns: 1fr;
+  }
+
+  .dash-respond-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .dash-respond-actions .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .dash-status-select {
+    width: 100%;
+    min-width: 0;
   }
 }
 
 @media (max-width: 640px) {
   .dash-cards {
     grid-template-columns: 1fr;
+  }
+
+  .dash-content {
+    padding-top: 8px;
+  }
+
+  .dash-table {
+    min-width: 0;
+  }
+
+  .dash-table thead {
+    display: none;
+  }
+
+  .dash-table,
+  .dash-table tbody,
+  .dash-table tr,
+  .dash-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .dash-table tr {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+    background: #fff;
+  }
+
+  .dash-table td {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(227, 234, 230, 0.9);
+    word-break: break-word;
+  }
+
+  .dash-table td:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  .dash-table td:first-child {
+    padding-top: 0;
+  }
+
+  .dash-table td::before {
+    content: attr(data-label);
+    flex: 0 0 34%;
+    max-width: 7.5rem;
+    font-family: var(--font-head);
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--green-700);
+    padding-top: 2px;
+  }
+
+  .dash-table td > * {
+    margin-left: auto;
+    text-align: right;
+  }
+
+  .dash-user-cell {
+    justify-content: flex-end;
+  }
+
+  .dash-account-card {
+    flex-wrap: wrap;
   }
 }

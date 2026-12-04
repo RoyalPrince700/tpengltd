@@ -492,7 +492,7 @@ export default function Admin() {
                 <tbody>
                   {filteredUsers.map((item) => (
                     <tr key={item.id}>
-                      <td>
+                      <td data-label="Name">
                         <div className="dash-user-cell">
                           <span className="dash-avatar">
                             {(item.name || 'U').slice(0, 1).toUpperCase()}
@@ -500,9 +500,9 @@ export default function Admin() {
                           <strong>{item.name}</strong>
                         </div>
                       </td>
-                      <td>{item.email}</td>
-                      <td>{item.phone || '—'}</td>
-                      <td>
+                      <td data-label="Email">{item.email}</td>
+                      <td data-label="Phone">{item.phone || '—'}</td>
+                      <td data-label="Role">
                         <select
                           className="dash-status-select"
                           value={item.role}
@@ -521,7 +521,7 @@ export default function Admin() {
                           ))}
                         </select>
                       </td>
-                      <td>
+                      <td data-label="Verified">
                         <span className={`status-pill status-${item.isEmailVerified ? 'confirmed' : 'pending'}`}>
                           {item.isEmailVerified ? 'verified' : 'pending'}
                         </span>

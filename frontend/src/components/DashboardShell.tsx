@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { Link, NavLink } from 'react-router-dom'
+import { Link, NavLink, useLocation } from 'react-router-dom'
 import {
   ChevronLeft,
   ChevronRight,
@@ -45,6 +45,7 @@ export default function DashboardShell({
   variant = 'client',
 }: DashboardShellProps) {
   const { user, signout } = useAuth()
+  const location = useLocation()
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem(storageKey) === '1')
   const [mobileOpen, setMobileOpen] = useState(false)
 
@@ -53,9 +54,34 @@ export default function DashboardShell({
   }, [collapsed, storageKey])
 
   useEffect(() => {
+    document.documentElement.classList.add('dash-html')
     document.body.classList.add('dash-body')
-    return () => document.body.classList.remove('dash-body')
+    return () => {
+      document.documentElement.classList.remove('dash-html')
+      document.body.classList.remove('dash-body')
+    }
   }, [])
+
+  useEffect(() => {
+    setMobileOpen(false)
+  }, [location.pathname])
+
+  useEffect(() => {
+    const onResize = () => {
+      if (window.innerWidth > 900) setMobileOpen(false)
+    }
+    window.addEventListener('resize', onResize)
+    return () => window.removeEventListener('resize', onResize)
+  }, [])
+
+  useEffect(() => {
+    if (!mobileOpen) return
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMobileOpen(false)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [mobileOpen])
 
   return (
     <div

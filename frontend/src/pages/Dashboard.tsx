@@ -348,15 +348,15 @@ export default function Dashboard() {
                   <tbody>
                     {bookings.map((booking) => (
                       <tr key={booking._id}>
-                        <td>
+                        <td data-label="Service">
                           <strong>{booking.serviceTitle}</strong>
                           {booking.companyName && <small>{booking.companyName}</small>}
                         </td>
-                        <td>
+                        <td data-label="Requested">
                           {formatBookingDate(booking.preferredDate)}
                           <small>{booking.preferredTime}</small>
                         </td>
-                        <td>
+                        <td data-label="Confirmed">
                           {booking.scheduledDate && booking.scheduledTime ? (
                             <>
                               {formatBookingDate(booking.scheduledDate)}
@@ -366,12 +366,12 @@ export default function Dashboard() {
                             '—'
                           )}
                         </td>
-                        <td>
+                        <td data-label="Status">
                           <span className={`status-pill status-${booking.status}`}>
                             {booking.status}
                           </span>
                         </td>
-                        <td>{booking.adminReply || booking.notes || '—'}</td>
+                        <td data-label="Message">{booking.adminReply || booking.notes || '—'}</td>
                       </tr>
                     ))}
                   </tbody>
